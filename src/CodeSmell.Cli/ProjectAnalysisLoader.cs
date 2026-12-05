@@ -38,13 +38,13 @@ internal sealed class ProjectAnalysisLoader
     {
         foreach (var document in project.Documents.OrderBy(document => document.FilePath, StringComparer.OrdinalIgnoreCase))
         {
-            if (!IsSupported(document.FilePath) || IsGenerated(document.FilePath))
+            if (document.FilePath is null || !IsSupported(document.FilePath) || IsGenerated(document.FilePath))
             {
                 continue;
             }
 
             var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken);
-            if (syntaxTree is not null && document.FilePath is not null)
+            if (syntaxTree is not null)
             {
                 documents.Add(new SourceDocument(project.Name, document.FilePath, syntaxTree));
             }
