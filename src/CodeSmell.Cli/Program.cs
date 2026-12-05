@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CodeSmell.Cli;
 
 if (args.Length == 0 || args[0] is "--help" or "-h")
 {
@@ -72,6 +73,28 @@ var result = new
     Configuration = configurationPath
 };
 
+var loader = new ProjectAnalysisLoader();
+IReadOnlyList<SourceDocument> documents;
+try
+{
+    documents = await loader.LoadAsync(inputPath, CancellationToken.None);
+}
+catch (Exception exception) when (exception is InvalidOperationException or IOException or UnauthorizedAccessException)
+{
+    Console.Error.WriteLine($"Unable to load input: {exception.Message}");
+    Environment.ExitCode = 1;
+    return;
+}
+
+result = new
+{
+    Project = Path.GetFileName(inputPath),
+    Path = inputPath,
+    AnalyzedFiles = documents.Count,
+    Issues = Array.Empty<object>(),
+    Configuration = configurationPath
+};
+
 if (format == "json")
 {
     Console.WriteLine(JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
@@ -79,7 +102,7 @@ if (format == "json")
 else
 {
     Console.WriteLine($"Project: {result.Project}");
-    Console.WriteLine("Analyzed files: 0");
+    Console.WriteLine($"Analyzed files: {result.AnalyzedFiles}");
     Console.WriteLine("Issues: 0");
 }
 
