@@ -1,5 +1,7 @@
 using System.Text.Json;
+using CodeSmell.Analyzers;
 using CodeSmell.Cli;
+using CodeSmell.Core;
 
 if (args.Length == 0 || args[0] is "--help" or "-h")
 {
@@ -64,14 +66,22 @@ if (configurationPath is not null && !File.Exists(configurationPath))
     return;
 }
 
-var result = new
+AnalysisConfiguration analysisConfiguration = new();
+if (configurationPath is not null)
 {
-    Project = Path.GetFileName(inputPath),
-    Path = inputPath,
-    AnalyzedFiles = 0,
-    Issues = Array.Empty<object>(),
-    Configuration = configurationPath
-};
+    try
+    {
+        analysisConfiguration = JsonSerializer.Deserialize<AnalysisConfiguration>(
+            await File.ReadAllTextAsync(configurationPath),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new AnalysisConfiguration();
+    }
+    catch (JsonException exception)
+    {
+        Console.Error.WriteLine($"Invalid configuration: {exception.Message}");
+        Environment.ExitCode = 1;
+        return;
+    }
+}
 
 var loader = new ProjectAnalysisLoader();
 IReadOnlyList<SourceDocument> documents;
@@ -86,12 +96,33 @@ catch (Exception exception) when (exception is InvalidOperationException or IOEx
     return;
 }
 
-result = new
+var analyzers = new ICodeSmellAnalyzer[]
+{
+    new LongMethodAnalyzer(),
+    new TooManyParametersAnalyzer()
+};
+var issues = new List<DiagnosticResult>();
+foreach (var document in documents)
+{
+    foreach (var analyzer in analyzers)
+    {
+        if (analysisConfiguration.Rules.TryGetValue(analyzer.Metadata.Id, out var configuration) && !configuration.Enabled)
+        {
+            continue;
+        }
+
+        issues.AddRange(analyzer.Analyze(
+            document.SyntaxTree,
+            analysisConfiguration.Rules.GetValueOrDefault(analyzer.Metadata.Id) ?? new RuleConfiguration()));
+    }
+}
+
+var result = new
 {
     Project = Path.GetFileName(inputPath),
     Path = inputPath,
     AnalyzedFiles = documents.Count,
-    Issues = Array.Empty<object>(),
+    Issues = issues,
     Configuration = configurationPath
 };
 
@@ -103,7 +134,11 @@ else
 {
     Console.WriteLine($"Project: {result.Project}");
     Console.WriteLine($"Analyzed files: {result.AnalyzedFiles}");
-    Console.WriteLine("Issues: 0");
+    Console.WriteLine($"Issues: {result.Issues.Count}");
+    foreach (var issue in result.Issues)
+    {
+        Console.WriteLine($"{issue.RuleId}: {issue.Location.FilePath}:{issue.Location.StartLine}:{issue.Location.StartColumn} {issue.Message}");
+    }
 }
 
 static void PrintHelp()

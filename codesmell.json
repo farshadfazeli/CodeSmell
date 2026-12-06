@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "LongMethod": {
+      "enabled": true,
+      "threshold": 5
+    },
+    "TooManyParameters": {
+      "enabled": true,
+      "threshold": 5
+    }
+  }
+}

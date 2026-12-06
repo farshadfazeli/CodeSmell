@@ -1,5 +1,7 @@
 namespace CodeSmell.Core;
 
+using Microsoft.CodeAnalysis;
+
 public enum DiagnosticSeverity
 {
     Info,
@@ -33,4 +35,5 @@ public sealed class AnalysisConfiguration
 public interface ICodeSmellAnalyzer
 {
     RuleMetadata Metadata { get; }
+    IReadOnlyList<DiagnosticResult> Analyze(SyntaxTree syntaxTree, RuleConfiguration configuration);
 }
