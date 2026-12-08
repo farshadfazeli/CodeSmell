@@ -17,7 +17,7 @@ public sealed class LongMethodAnalyzer : ICodeSmellAnalyzer
     public IReadOnlyList<DiagnosticResult> Analyze(SyntaxTree syntaxTree, RuleConfiguration configuration)
     {
         var threshold = configuration.Threshold.GetValueOrDefault(DefaultThreshold);
-        if (threshold < 1)
+        if (threshold < 0)
         {
             return [];
         }
