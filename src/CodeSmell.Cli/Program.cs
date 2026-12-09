@@ -99,7 +99,8 @@ catch (Exception exception) when (exception is InvalidOperationException or IOEx
 var analyzers = new ICodeSmellAnalyzer[]
 {
     new LongMethodAnalyzer(),
-    new TooManyParametersAnalyzer()
+    new TooManyParametersAnalyzer(),
+    new LargeClassAnalyzer()
 };
 var issues = new List<DiagnosticResult>();
 foreach (var document in documents)

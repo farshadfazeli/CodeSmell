@@ -7,6 +7,10 @@
     "TooManyParameters": {
       "enabled": true,
       "threshold": 5
+    },
+    "LargeClass": {
+      "enabled": true,
+      "threshold": 20
     }
   }
 }
