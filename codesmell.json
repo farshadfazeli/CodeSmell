@@ -11,6 +11,10 @@
     "LargeClass": {
       "enabled": true,
       "threshold": 20
+    },
+    "HighCyclomaticComplexity": {
+      "enabled": true,
+      "threshold": 10
     }
   }
 }

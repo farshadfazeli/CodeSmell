@@ -100,7 +100,8 @@ var analyzers = new ICodeSmellAnalyzer[]
 {
     new LongMethodAnalyzer(),
     new TooManyParametersAnalyzer(),
-    new LargeClassAnalyzer()
+    new LargeClassAnalyzer(),
+    new HighCyclomaticComplexityAnalyzer()
 };
 var issues = new List<DiagnosticResult>();
 foreach (var document in documents)
