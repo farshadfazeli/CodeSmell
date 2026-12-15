@@ -102,7 +102,8 @@ var analyzers = new ICodeSmellAnalyzer[]
     new TooManyParametersAnalyzer(),
     new LargeClassAnalyzer(),
     new HighCyclomaticComplexityAnalyzer(),
-    new EmptyCatchBlockAnalyzer()
+    new EmptyCatchBlockAnalyzer(),
+    new DuplicateCodeAnalyzer()
 };
 var issues = new List<DiagnosticResult>();
 foreach (var document in documents)

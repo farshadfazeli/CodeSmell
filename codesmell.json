@@ -18,6 +18,10 @@
     },
     "EmptyCatchBlock": {
       "enabled": true
+    },
+    "DuplicateCode": {
+      "enabled": true,
+      "minimumTokens": 30
     }
   }
 }
