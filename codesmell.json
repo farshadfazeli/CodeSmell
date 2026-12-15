@@ -15,6 +15,9 @@
     "HighCyclomaticComplexity": {
       "enabled": true,
       "threshold": 10
+    },
+    "EmptyCatchBlock": {
+      "enabled": true
     }
   }
 }
